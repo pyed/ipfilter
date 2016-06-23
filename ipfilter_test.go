@@ -852,7 +852,7 @@ func TestIpfilterParseSingle(t *testing.T) {
 	}
 
 	for i, test := range tests {
-		c := caddy.NewTestController(test.inputIpfilterConfig)
+		c := caddy.NewTestController("http", test.inputIpfilterConfig)
 
 		actualConfig := IPFConfig{[]IPPath{test.expectedPath}, nil}
 
@@ -957,7 +957,7 @@ func TestMultipleIpFilters(t *testing.T) {
 
 	for i, tc := range TestCases {
 		// Parse the text config
-		c := caddy.NewTestController(tc.inputIpfilterConfig)
+		c := caddy.NewTestController("http", tc.inputIpfilterConfig)
 		config, err := ipfilterParse(c)
 
 		if err != nil && !tc.shouldErr {

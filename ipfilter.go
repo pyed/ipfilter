@@ -111,7 +111,7 @@ func Setup(c *caddy.Controller) error {
 		}
 	}
 	// Add middleware
-	cfg := httpserver.GetConfig(c.Key)
+	cfg := httpserver.GetConfig(c)
 	cfg.AddMiddleware(newMiddleWare)
 
 	return nil
