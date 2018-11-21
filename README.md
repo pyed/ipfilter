@@ -5,7 +5,7 @@ ipfilter is a middleware for [Caddy](http://caddyserver.com)
 
 # Caddyfile examples
 
-#### filter clients based on a giving IP or range of IPs
+#### Filter clients based on a given IP or range of IPs
 ```
 ipfilter / {
 	rule block
@@ -23,7 +23,45 @@ ipfilter / {
 ```
 `caddy` will serve only these 2 IPs, eveyone else will get `default.html`
 
-#### filter clients based on their [Country ISO Code](https://en.wikipedia.org/wiki/ISO_3166-1#Current_codes)
+```
+ipfilter / {
+	prefix_dir blacklisted
+}
+```
+`caddy` will block any client IP that appears as a file name in the
+*blacklisted* directory. A relative pathname is relative to the CWD when
+`caddy` is started. When putting the blacklisted directory in the web
+server document tree you should also add an `internal` directive to
+ensure those files are not visible via HTTP GET requests. For example,
+`internal /blacklisted/`. You can also specify an absolute pathname to
+locate the blacklist directory outside the document tree.
+
+You can create the file in the root of the blacklist directory. This is
+known as using a "flat" namespace. For example, *blacklisted/127.0.0.1*
+or *blacklisted/2601:647:4601:fa93:1865:4b6c:d055:3f3*. However,
+putting thousands of files in a single directory may cause
+poor performance of the lookup function. So you can also,
+and should, use a "sharded" namespace. This involves creating
+the file in a subdirectory based on the first two components
+of the address. For example, *blacklisted/127/0/127.0.0.1* or
+*blacklisted/2601/647/2601:647:4601:fa93:1865:4b6c:d055:3f3*.
+
+There is no need for a `rule block` directive since this mechanism can only be
+used to block addresses. If you do add a `rule allow` directive it will be
+silently ignored.
+
+This mechanism is most useful when coupled with automated monitoring of your
+web server activity to detect signals that your server is under attack from
+malware. All your monitoring software has to do is create a file in the
+blacklist directory.
+
+At this time the content of the file is ignored. In the future the contents
+will probably be read and exposed as a placeholder variable for use in
+conjuction with a template to be filled in via the `markdown` directive. So
+you should consider putting some explanatory text in the file explaining why
+the address was blocked.
+
+#### Filter clients based on their [Country ISO Code](https://en.wikipedia.org/wiki/ISO_3166-1#Current_codes)
 
 filtering with country codes requires a local copy of the Geo database, can be downloaded for free from [MaxMind](https://dev.maxmind.com/geoip/geoip2/geolite2/)
 ```
