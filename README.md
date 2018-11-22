@@ -46,9 +46,9 @@ the file in a subdirectory based on the first two components
 of the address. For example, *blacklisted/127/0/127.0.0.1* or
 *blacklisted/2601/647/2601:647:4601:fa93:1865:4b6c:d055:3f3*.
 
-There is no need for a `rule block` directive since this mechanism can only be
-used to block addresses. If you do add a `rule allow` directive it will be
-silently ignored.
+If you don't explicitly add a `rule block` directive the default is
+`rule allow` which is probably not what you want. Note that you can setup
+different IP prefix directories to both blacklist and whitelist addresses.
 
 This mechanism is most useful when coupled with automated monitoring of your
 web server activity to detect signals that your server is under attack from
@@ -84,6 +84,12 @@ ipfilter /notglobal /secret {
 having that in your `Caddyfile` caddy will ignore any requests from `United States` or `Japan` to `/notglobal` or `/secret` and it will show `default.html` instead, `blockpage` is optional.
 
 #### Using mutiple `ipfilter` blocks
+
+The `ipfilter` blocks are evaluated for each HTTP request in the order they
+appear. The last rule which matches a request is used to decide if the request
+is allowed. So in general you will want more general rules (e.g., blacklist an
+entire country) to appear before more specific rules (e.g., to whitelist
+specific address ranges).
 
 ```
 ipfilter / {

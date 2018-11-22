@@ -412,16 +412,6 @@ func ipfilterParseSingle(config *IPFConfig, c *caddy.Controller) (IPPath, error)
 		}
 	}
 
-	if cPath.PrefixDir != "" {
-		// Note that checking for IP addresses in the filesystem namespace
-		// only supports blocking. So we ignore any `rule` directive the user
-		// may have provided and force blocking mode.
-		//
-		// TODO: Add an explicit test for a `rule allow` directive and tell
-		// the user they are doing something that is not allowed.
-		cPath.IsBlock = true
-	}
-
 	return cPath, nil
 }
 
