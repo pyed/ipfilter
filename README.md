@@ -1,4 +1,32 @@
 # ipfilter
+
+> [!WARNING]
+> **Retired on December 12, 2026. This Caddy 1 plugin has an unsafe default.**
+> By default, `ipfilter` trusts `X-Forwarded-For` without checking who sent it.
+> A client that controls this header can bypass IP or country restrictions.
+> See [issue #45](https://github.com/pyed/ipfilter/issues/45). The code has not been patched.
+> No further updates are planned.
+
+## Protect existing deployments
+
+- **Direct connections.** As a temporary mitigation, add `strict` to **every**
+  `ipfilter` block. Check that allowed and denied clients get the expected results.
+- **Behind a reverse proxy.** With `strict`, the filter sees the proxy's address.
+  Allowing that address can admit every client behind it. Enforce client restrictions
+  at a trusted proxy and restrict direct access to the origin while you migrate.
+  This plugin has no trusted proxy list.
+
+## Migrate to Caddy 2
+
+Caddy 2 has built-in [IP matchers](https://caddyserver.com/docs/caddyfile/matchers).
+Use `remote_ip` for direct peers. For clients behind a proxy, configure
+[`trusted_proxies`](https://caddyserver.com/docs/caddyfile/options#trusted-proxies)
+with only your proxy addresses and use `client_ip`. If your proxies append
+addresses to the header, review `trusted_proxies_strict` in the same guide.
+Country filtering needs a separate geolocation solution.
+
+## Legacy Caddy 1 reference
+
 [![Go Report Card](https://goreportcard.com/badge/pyed/ipfilter)](https://goreportcard.com/report/pyed/ipfilter)
 
 This is middleware for the [Caddy](http://caddyserver.com)
@@ -107,17 +135,19 @@ matches. Note that a `http.StatusOK` (200) status is returned if the
 page is successfully returned to the client. This is optional. If not
 specified then a `http.StatusForbidden` (403) status is returned.
 
-* **strict**: Use this to disallow use of the address in the
-`X-Forwarded-For` request header if any. This is optional and defaults
-to false. If true or there is no `X-Forwarded-For` header use the address
-from the request remote address.
+* **strict**: Ignore `X-Forwarded-For` and use the direct peer's address.
+This setting is off by default and applies to one block at a time. See the
+[deployment guidance](#protect-existing-deployments) above.
 
 ## Caddyfile examples
+
+These historical examples assume a direct connection to Caddy 1.
 
 #### Filter clients based on a given IP or range of IPs
 
 ```
 ipfilter / {
+	strict
 	rule block
 	ip 70.1.128.0/19 2001:db8::/122 9.12.20.16
 }
@@ -126,6 +156,7 @@ ipfilter / {
 
 ```
 ipfilter / {
+	strict
 	rule allow
 	blockpage default.html
 	ip 55.3.4.20 2e80::20:f8ff:fe31:77cf
@@ -135,6 +166,7 @@ ipfilter / {
 
 ```
 ipfilter / {
+	strict
 	rule block
 	prefix_dir blacklisted
 }
@@ -147,6 +179,7 @@ ipfilter / {
 filtering with country codes requires a local copy of the Geo database, can be downloaded for free from [MaxMind](https://dev.maxmind.com/geoip/geoip2/geolite2/)
 ```
 ipfilter / {
+	strict
 	rule allow
 	database /data/GeoLite.mmdb
 	country US JP
@@ -156,6 +189,7 @@ with that in your `Caddyfile` caddy will only serve users from the `United State
 
 ```
 ipfilter /notglobal /secret {
+	strict
 	rule block
 	database /data/GeoLite.mmdb
 	blockpage default.html
@@ -174,11 +208,13 @@ specific address ranges).
 
 ```
 ipfilter / {
+	strict
 	rule allow
 	ip 32.55.3.10
 }
 
 ipfilter /webhook {
+	strict
 	rule allow
 	ip 192.168.1.0/24
 }
